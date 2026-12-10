@@ -39,3 +39,14 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Additional security
+*.key
+*.log
+*.p12
+*.pfx
+/secrets/
+/credentials/
+
+# Allow safe environment template
+!.env.example
