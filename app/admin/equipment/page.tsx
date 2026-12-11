@@ -792,10 +792,6 @@ export default function EquipmentManagementPage() {
 
                               </div>
 
-                              <p className="text-[10px] text-gray-400">
-                                AutoCharge · Demo
-                              </p>
-
                             </div>
                           )}
 
