@@ -1,4 +1,3 @@
-
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
@@ -16,6 +15,7 @@ import {
   Archive,
   MapPin,
   AlertTriangle,
+  BatteryCharging,
 } from 'lucide-react'
 
 import AddEquipmentModal from '@/components/admin/AddEquipmentModal'
@@ -46,6 +46,15 @@ type Equipment = {
   status: string
   created_at: string
   locker?: Locker | null
+}
+
+// ==========================================
+// Dummy AutoCharge Configuration
+// ==========================================
+
+const dummyChargingLevels: Record<string, number> = {
+  EQP002: 65,
+  EQP003: 85,
 }
 
 // ==========================================
@@ -137,7 +146,6 @@ export default function EquipmentManagementPage() {
         setEquipment(data.equipment || [])
         setLockers(data.lockers || [])
         setError('')
-
       } catch (err) {
         if (signal?.aborted) return
 
@@ -146,7 +154,6 @@ export default function EquipmentManagementPage() {
             ? err.message
             : 'Failed to retrieve equipment records.'
         )
-
       } finally {
         if (!signal?.aborted) {
           setLoading(false)
@@ -160,9 +167,16 @@ export default function EquipmentManagementPage() {
   useEffect(() => {
     const controller = new AbortController()
 
-    void fetchEquipment(controller.signal)
+    const timer = setTimeout(() => {
+      if (!controller.signal.aborted) {
+        void fetchEquipment(controller.signal)
+      }
+    }, 0)
 
-    return () => controller.abort()
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
   }, [fetchEquipment])
 
   // ==========================================
@@ -613,6 +627,14 @@ export default function EquipmentManagementPage() {
                   const status =
                     getStatusConfig(item.status)
 
+                  // Dummy AutoCharge percentage
+                  const chargingLevel =
+                    dummyChargingLevels[item.item_code]
+
+                  const isCharging =
+                    item.status === 'available' &&
+                    chargingLevel !== undefined
+
                   const isBorrowed =
                     item.status === 'borrowed'
 
@@ -711,14 +733,73 @@ export default function EquipmentManagementPage() {
                         {item.description || '—'}
                       </td>
 
-                      {/* Status */}
+                      {/* Status and AutoCharge */}
                       <td className="px-5 py-4">
 
-                        <span
-                          className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium ${status.color}`}
-                        >
-                          {status.label}
-                        </span>
+                        <div className="flex flex-col items-start gap-2">
+
+                          {/* Equipment Status */}
+                          <span
+                            className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium ${status.color}`}
+                          >
+                            {status.label}
+                          </span>
+
+                          {/* Dummy AutoCharge Display */}
+                          {isCharging && (
+                            <div
+                              className="w-32 space-y-1"
+                              title="Simulated AutoCharge battery level"
+                            >
+
+                              <div className="flex items-center justify-between gap-2">
+
+                                <div className="flex items-center gap-1 text-green-600">
+
+                                  <BatteryCharging
+                                    size={15}
+                                    className="shrink-0"
+                                  />
+
+                                  <span className="text-xs font-medium">
+                                    Charging
+                                  </span>
+
+                                </div>
+
+                                <span className="text-xs font-semibold text-gray-600">
+                                  {chargingLevel}%
+                                </span>
+
+                              </div>
+
+                              {/* Battery Progress Bar */}
+                              <div
+                                role="progressbar"
+                                aria-label={`Simulated battery level for ${item.name}`}
+                                aria-valuenow={chargingLevel}
+                                aria-valuemin={0}
+                                aria-valuemax={100}
+                                className="h-1.5 w-full overflow-hidden rounded-full bg-gray-200"
+                              >
+
+                                <div
+                                  className="h-full rounded-full bg-green-500 transition-all duration-500"
+                                  style={{
+                                    width: `${chargingLevel}%`,
+                                  }}
+                                />
+
+                              </div>
+
+                              <p className="text-[10px] text-gray-400">
+                                AutoCharge · Demo
+                              </p>
+
+                            </div>
+                          )}
+
+                        </div>
 
                       </td>
 
