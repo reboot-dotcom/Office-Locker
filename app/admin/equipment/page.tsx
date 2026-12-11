@@ -53,7 +53,7 @@ type Equipment = {
 // ==========================================
 
 const dummyChargingLevels: Record<string, number> = {
-  EQP002: 65,
+  EQP001: 65,
   EQP003: 85,
 }
 
